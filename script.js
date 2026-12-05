@@ -477,7 +477,7 @@ if (ficha) {
 // Pega aquí la "Web app URL" del Apps Script una vez desplegado (ver
 // scripts/apps-script-reservas.gs para el código y las instrucciones).
 // Mientras esté vacía, toda reserva se gestiona por WhatsApp, como antes.
-const RESERVAS_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxe2GVO4FRoST2JDftHDUpydYFCYrNs4OZUVBWaDNvDcooR8mmjbBwBcqezqPNNAwCf/exec';
+const RESERVAS_APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxOhVAbFYcNpxgaKOiaDtH09IAIpVSaNQ6o-HDXktt8qTilbodoECFEWZdIkoe02NO33Q/exec';
 const RESERVAS_MAX_PERSONAS_AUTOMATICO = 12; // el servidor decide según mesas/grupos de cada zona
 
 // Teléfono con prefijo de país: formato automático y validación nativa (pattern + title).
