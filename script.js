@@ -850,12 +850,12 @@ function initDatePicker(fechaTexto, fechaReal, onChange) {
   });
 })();
 
-// ---------- Talleres (data-driven desde talleres.json) ----------
-// Pega aquí la URL de "Publicar en la web" (formato CSV) de la Google Sheet
-// de Talleres: en la Sheet, Archivo > Compartir > Publicar en la web >
-// selecciona la pestaña > formato "Valores separados por comas (.csv)" > Publicar.
-// Mientras esté vacía, se usa talleres.json como fuente local.
-const TALLERES_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/131CPxEHaCQD9SlgxJxuSr0AhGdZZLcna359Uv4-XitY/export?format=csv&gid=1547456886';
+// ---------- Talleres ----------
+// Vacía a propósito, igual que la carta: los talleres no se leen en directo de la
+// Hoja. Los escribe cada día en el HTML scripts/bake-content.mjs (la URL de la
+// Hoja vive allí), así lo que ve la gente es lo mismo que lee Google. Con una
+// URL de exportación CSV aquí, se volverían a repintar en vivo al abrir la página.
+const TALLERES_SHEET_CSV_URL = '';
 
 function parseCSV(text) {
   const rows = [];
@@ -1014,7 +1014,12 @@ const WHATSAPP_NUMBER_TALLERES = '34612422574';
           </div>
         </article>`;
     }).join('');
+    activar();
+  }
 
+  // Botones de cada tarjeta (Apúntame, +/−, enviar por WhatsApp). Sirve tanto
+  // para el HTML que genera el bake como para el que pinta paint().
+  function activar() {
     grid.querySelectorAll('.taller__stepper').forEach((stepper) => {
       const input = stepper.querySelector('input');
       stepper.querySelectorAll('.taller__step').forEach((btn) => {
@@ -1068,6 +1073,9 @@ const WHATSAPP_NUMBER_TALLERES = '34612422574';
     return fetch('talleres-images.json').then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   }
 
+  // Sin URL, los talleres son los que ya trae el HTML (generados cada día por el bake).
+  if (!TALLERES_SHEET_CSV_URL) { activar(); return; }
+
   fetchImageMap().then((map) => {
     imageMap = map;
     const load = TALLERES_SHEET_CSV_URL ? fromSheet : fromLocalJson;
@@ -1081,12 +1089,11 @@ const WHATSAPP_NUMBER_TALLERES = '34612422574';
 })();
 
 // ---------- Carta (opcional, data-driven desde Google Sheets) ----------
-// Pega aquí la URL de exportación CSV de la Sheet de la carta (mismo
-// procedimiento que TALLERES_SHEET_CSV_URL: Compartir > Cualquiera con el
-// enlace > Lector, y usar .../export?format=csv&gid=...).
-// Mientras esté vacía, la carta se queda tal cual está escrita en el HTML
-// (no se toca nada) — esto es 100% opcional y no puede romper la carta actual.
-const CARTA_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1kfoomnbmHi3ITIu1EZ7Fp0Jq2UB49bOS/export?format=csv&gid=2009829980';
+// Vacía a propósito: la carta ya no se lee en directo del Excel. La genera cada día
+// scripts/bake-content.mjs desde data/carta.csv (copia diaria guardada en GitHub),
+// así las tres versiones (ES/EN/UK) van siempre sincronizadas. Con una URL de
+// exportación CSV aquí, la carta volvería a repintarse en vivo al abrir la página.
+const CARTA_SHEET_CSV_URL = '';
 
 (function () {
   if (!CARTA_SHEET_CSV_URL || isUK) return; // la carta en ucraniano se hornea desde scripts/carta-uk.json

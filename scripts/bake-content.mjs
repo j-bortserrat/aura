@@ -23,7 +23,7 @@ const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 // URL pública del sitio (scripts/site-config.json): cámbiala al dominio definitivo y vuelve a hornear.
 const SITE_URL = JSON.parse(readFileSync(join(ROOT, 'scripts', 'site-config.json'), 'utf8')).url.replace(/\/$/, '');
 
-const TALLERES_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/131CPxEHaCQD9SlgxJxuSr0AhGdZZLcna359Uv4-XitY/export?format=csv&gid=1547456886';
+const TALLERES_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1xu7zDLCCXZHMDeyaMBUtONBgakQg8vnd7o7o6hOce_U/export?format=csv&gid=0';
 const CARTA_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1kfoomnbmHi3ITIu1EZ7Fp0Jq2UB49bOS/export?format=csv&gid=2009829980';
 const WHATSAPP_NUMBER_TALLERES = '34612422574';
 const WHATSAPP_ICON_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.2c-5.4 0-9.8 4.4-9.8 9.8 0 1.7.5 3.4 1.3 4.9L2 22l5.2-1.4c1.4.8 3.1 1.2 4.8 1.2 5.4 0 9.8-4.4 9.8-9.8s-4.4-9.8-9.8-9.8zm0 17.9c-1.5 0-3-.4-4.3-1.2l-.3-.2-3.1.8.8-3-.2-.3c-.8-1.3-1.3-2.9-1.3-4.5 0-4.6 3.7-8.3 8.3-8.3s8.3 3.7 8.3 8.3-3.7 8.4-8.2 8.4zm4.5-6.2c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.2-.7.8-.8 1-.2.2-.3.2-.5.1-.2-.1-1-.4-1.9-1.2-.7-.6-1.2-1.4-1.3-1.6-.1-.2 0-.4.1-.5.1-.1.2-.3.3-.4.1-.1.2-.2.2-.4.1-.2 0-.3 0-.4-.1-.1-.6-1.4-.8-1.9-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.4.1-.6.3-.2.2-.8.8-.8 1.9 0 1.1.8 2.2.9 2.4.1.2 1.6 2.5 4 3.5.6.2 1 .4 1.3.5.6.2 1.1.2 1.5.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2-.1-.1-.2-.2-.4-.3z"/></svg>';
@@ -110,6 +110,8 @@ async function downloadTalleresImages(rows) {
     try {
       const res = await fetch(normalizeImageUrl(row.imagen));
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      // Si el archivo de Drive no está compartido, Google devuelve una página HTML en vez de la foto.
+      if (!(res.headers.get('content-type') || '').startsWith('image/')) throw new Error('no es una imagen: ¿está compartida como "cualquier persona con el enlace"?');
       const buf = Buffer.from(await res.arrayBuffer());
       writeFileSync(join(ROOT, localRel), buf);
       map[id] = localRel;
@@ -132,6 +134,8 @@ async function downloadCartaImages(rows) {
     try {
       const res = await fetch(normalizeImageUrl(row.imagen));
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      // Si el archivo de Drive no está compartido, Google devuelve una página HTML en vez de la foto.
+      if (!(res.headers.get('content-type') || '').startsWith('image/')) throw new Error('no es una imagen: ¿está compartida como "cualquier persona con el enlace"?');
       writeFileSync(join(dir, `${id}.jpg`), Buffer.from(await res.arrayBuffer()));
       console.log(`  Foto de carta descargada: images/carta/${id}.jpg (${row.nombre})`);
     } catch (err) {
@@ -476,18 +480,49 @@ function replaceBetween(html, marker, replacement) {
   return html.replace(re, () => `<!-- BAKED:${marker}:START -->\n          ${clean}\n          <!-- BAKED:${marker}:END -->`);
 }
 
-async function fetchCsv(url) {
+async function fetchCsvText(url) {
   const sep = url.includes('?') ? '&' : '?';
   const res = await fetch(`${url}${sep}v=${Date.now()}`);
   if (!res.ok) throw new Error(`No se pudo descargar la Sheet (${res.status}): ${url}`);
-  return csvToObjects(await res.text());
+  return res.text();
+}
+
+async function fetchCsv(url) {
+  return csvToObjects(await fetchCsvText(url));
+}
+
+// Carta: la copia diaria del Excel se guarda en data/carta.csv y las tres cartas
+// se generan desde ahí. Si el Excel no responde o llega con menos de la mitad de
+// filas que la copia anterior (filas borradas por error), se conserva la copia.
+const CARTA_DATASET = join(ROOT, 'data', 'carta.csv');
+async function cargarDatasetCarta() {
+  const anterior = existsSync(CARTA_DATASET) ? readFileSync(CARTA_DATASET, 'utf8') : '';
+  const filasAnteriores = anterior ? csvToObjects(anterior).length : 0;
+  let nuevo = '';
+  try {
+    nuevo = await fetchCsvText(CARTA_SHEET_CSV_URL);
+  } catch (err) {
+    console.log(`  Aviso: ${err.message}; se usa la copia guardada de la carta.`);
+  }
+  const filasNuevas = nuevo ? csvToObjects(nuevo).length : 0;
+  if (filasNuevas && filasNuevas >= filasAnteriores / 2) {
+    if (nuevo !== anterior) {
+      mkdirSync(dirname(CARTA_DATASET), { recursive: true });
+      writeFileSync(CARTA_DATASET, nuevo, 'utf8');
+      console.log(`  data/carta.csv: actualizado (${filasAnteriores} -> ${filasNuevas} filas)`);
+    }
+    return csvToObjects(nuevo);
+  }
+  if (nuevo) console.log(`  Aviso: el Excel de la carta trae ${filasNuevas} filas frente a ${filasAnteriores}; se conserva la copia guardada.`);
+  if (!anterior) throw new Error('No hay carta: ni el Excel ni data/carta.csv están disponibles.');
+  return csvToObjects(anterior);
 }
 
 async function main() {
   console.log('Descargando Sheets...');
   const [talleresRows, cartaRows] = await Promise.all([
     fetchCsv(TALLERES_SHEET_CSV_URL),
-    fetchCsv(CARTA_SHEET_CSV_URL),
+    cargarDatasetCarta(),
   ]);
   console.log(`  Talleres: ${talleresRows.length} filas`);
   console.log(`  Carta: ${cartaRows.length} filas`);
