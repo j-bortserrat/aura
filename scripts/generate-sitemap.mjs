@@ -8,18 +8,19 @@ import { dirname, join } from 'node:path';
 const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
 const SITE = JSON.parse(readFileSync(join(ROOT, 'scripts', 'site-config.json'), 'utf8')).url.replace(/\/$/, '');
 
-// [español, inglés, prioridad, frecuencia]
+// [español, inglés, prioridad, frecuencia, ucraniano]
 const PAGINAS = [
-  ['index.html', 'en.html', '1.0', 'weekly'],
+  ['index.html', 'en.html', '1.0', 'weekly', 'uk.html'],
   ['carta.html', 'en-carta.html', '0.9', 'daily', 'uk-carta.html'],
-  ['reservas.html', 'en-reservas.html', '0.8', 'monthly'],
-  ['eventos.html', 'en-eventos.html', '0.8', 'daily'],
-  ['visitanos.html', 'en-visitanos.html', '0.7', 'monthly'],
-  ['galeria.html', 'en-galeria.html', '0.5', 'monthly'],
-  ['legal.html', 'en-legal.html', '0.2', 'yearly'],
-  ['privacidad.html', 'en-privacidad.html', '0.2', 'yearly'],
-  ['cookies.html', 'en-cookies.html', '0.2', 'yearly'],
-  ['acoso.html', 'en-acoso.html', '0.3', 'yearly'],
+  ['reservas.html', 'en-reservas.html', '0.8', 'monthly', 'uk-reservas.html'],
+  ['eventos.html', 'en-eventos.html', '0.8', 'daily', 'uk-eventos.html'],
+  ['visitanos.html', 'en-visitanos.html', '0.7', 'monthly', 'uk-visitanos.html'],
+  ['galeria.html', 'en-galeria.html', '0.5', 'monthly', 'uk-galeria.html'],
+  ['legal.html', 'en-legal.html', '0.2', 'yearly', 'uk-legal.html'],
+  ['privacidad.html', 'en-privacidad.html', '0.2', 'yearly', 'uk-privacidad.html'],
+  ['cookies.html', 'en-cookies.html', '0.2', 'yearly', 'uk-cookies.html'],
+  ['acoso.html', 'en-acoso.html', '0.3', 'yearly', 'uk-acoso.html'],
+  ['amigos.html', 'en-amigos.html', '0.5', 'monthly', 'uk-amigos.html'],
 ];
 
 const url = (f) => `${SITE}/${f === 'index.html' ? '' : f}`;

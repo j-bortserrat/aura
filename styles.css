@@ -1013,6 +1013,27 @@ h3 { font-size: 1.4rem; }
 }
 .instagram-float:hover { transform: translateY(-3px) scale(1.05); filter: brightness(1.1); }
 
+.amigos-float {
+  position: fixed; right: 22px; bottom: 232px; z-index: 90;
+  display: flex; align-items: center; justify-content: center;
+  width: 54px; height: 54px;
+  background: var(--bg-deep); color: var(--pink) !important;
+  border: 1px solid var(--pink);
+  border-radius: 50%;
+  box-shadow: var(--shadow);
+  transition: transform .25s var(--ease), background .25s var(--ease), color .25s var(--ease);
+}
+.amigos-float:hover { transform: translateY(-3px) scale(1.05); background: var(--pink); color: var(--bg-deep) !important; }
+.amigos-float::after {
+  content: attr(title);
+  position: absolute; right: calc(100% + 12px); top: 50%; transform: translateY(-50%);
+  white-space: nowrap; pointer-events: none;
+  background: var(--bg-deep); color: var(--cream); border: 1px solid rgba(213, 160, 197,.3);
+  font-size: .8rem; font-weight: 500; padding: 7px 12px; border-radius: 999px;
+  opacity: 0; transition: opacity .2s var(--ease);
+}
+.amigos-float:hover::after, .amigos-float:focus-visible::after { opacity: 1; }
+
 .status-float {
   position: fixed; left: 22px; bottom: 22px; z-index: 90;
   display: flex; align-items: center; gap: 9px;
@@ -1080,6 +1101,72 @@ h3 { font-size: 1.4rem; }
 }
 .ck-btn.ck-ghost { background: transparent; color: var(--cream); }
 .ck-btn:hover { opacity: .88; }
+
+/* =========================================
+   AVISO AMIGOS DE AURA
+   ========================================= */
+.amigos {
+  position: fixed; inset: 0; z-index: 130;
+  display: flex; align-items: center; justify-content: center;
+  padding: 16px;
+  background: rgba(24,12,12,.6);
+  backdrop-filter: blur(4px);
+  opacity: 0; transition: opacity .3s var(--ease);
+}
+.amigos.show { opacity: 1; }
+.amigos__caja {
+  position: relative;
+  width: 100%; max-width: 420px;
+  background: var(--bg-deep);
+  border: 1px solid rgba(213, 160, 197,.3);
+  border-radius: 20px;
+  padding: 36px 28px 28px;
+  text-align: center;
+  box-shadow: var(--shadow);
+  transform: translateY(14px); transition: transform .35s var(--ease);
+}
+.amigos.show .amigos__caja { transform: none; }
+.amigos__cerrar {
+  position: absolute; top: 10px; right: 12px;
+  width: 36px; height: 36px; border: 0; border-radius: 50%;
+  background: transparent; color: var(--cream); font-size: 26px; line-height: 1;
+  cursor: pointer; opacity: .7;
+}
+.amigos__cerrar:hover { opacity: 1; color: var(--pink); }
+.amigos__logo { width: 84px; height: 84px; margin: 0 auto 14px; display: block; }
+.amigos__eyebrow {
+  margin: 0 0 6px;
+  font-size: .75rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase;
+  color: var(--pink);
+}
+.amigos__titulo {
+  margin: 0 0 12px;
+  font-family: 'Fraunces', serif; font-weight: 500; font-size: 1.7rem; line-height: 1.15;
+  color: var(--cream); text-wrap: balance;
+}
+.amigos__texto { margin: 0 0 24px; color: var(--cream-2); font-size: .95rem; font-weight: 300; line-height: 1.55; }
+.amigos__btns { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.amigos__btns .btn { width: 100%; justify-content: center; }
+.amigos__no {
+  border: 0; background: transparent; cursor: pointer;
+  font-family: 'Archivo', sans-serif; font-size: .85rem;
+  color: var(--cream-2); text-decoration: underline; text-underline-offset: 3px; padding: 6px 10px;
+}
+.amigos__no:hover { color: var(--pink); }
+.amigos__cerrar:focus-visible, .amigos__no:focus-visible, .amigos__si:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) {
+  .amigos, .amigos__caja { transition: none; }
+}
+
+/* Página de registro: formulario de Comeback incrustado */
+.legal-links a.footer__amigos { color: var(--pink); }
+.amigos-page__form {
+  max-width: 480px; margin: 28px auto 0;
+  border-radius: 20px; overflow: hidden;
+}
+.amigos-page__form iframe { display: block; width: 100%; height: 760px; border: 0; }
+.amigos-page__alt { text-align: center; font-size: .85rem; opacity: .75; }
+.amigos-page__alt a { color: var(--pink); text-decoration: underline; }
 
 /* =========================================
    LEGAL
@@ -1255,7 +1342,7 @@ body.ficha-open { overflow: hidden; }
    MÓVIL: carta más ligera
    ========================================= */
 @media (max-width: 700px) {
-  .whatsapp-float, .instagram-float { display: none; }
+  .whatsapp-float, .instagram-float, .amigos-float { display: none; }
 
   /* carta: aprovechar el ancho de la pantalla */
   .carta .container { padding: 0 8px; }

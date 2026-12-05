@@ -4,6 +4,7 @@
     <loc>https://auravalencia.es/</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/" />
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
@@ -12,6 +13,16 @@
     <loc>https://auravalencia.es/en.html</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/" />
     <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/" />
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://auravalencia.es/uk.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/" />
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
@@ -47,6 +58,7 @@
     <loc>https://auravalencia.es/reservas.html</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/reservas.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-reservas.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-reservas.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/reservas.html" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -55,6 +67,16 @@
     <loc>https://auravalencia.es/en-reservas.html</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/reservas.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-reservas.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-reservas.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/reservas.html" />
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://auravalencia.es/uk-reservas.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/reservas.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-reservas.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-reservas.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/reservas.html" />
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
@@ -63,6 +85,7 @@
     <loc>https://auravalencia.es/eventos.html</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/eventos.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-eventos.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-eventos.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/eventos.html" />
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
@@ -71,6 +94,16 @@
     <loc>https://auravalencia.es/en-eventos.html</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/eventos.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-eventos.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-eventos.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/eventos.html" />
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://auravalencia.es/uk-eventos.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/eventos.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-eventos.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-eventos.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/eventos.html" />
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
@@ -79,6 +112,7 @@
     <loc>https://auravalencia.es/visitanos.html</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/visitanos.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-visitanos.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-visitanos.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/visitanos.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -87,6 +121,16 @@
     <loc>https://auravalencia.es/en-visitanos.html</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/visitanos.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-visitanos.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-visitanos.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/visitanos.html" />
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://auravalencia.es/uk-visitanos.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/visitanos.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-visitanos.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-visitanos.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/visitanos.html" />
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
@@ -95,6 +139,7 @@
     <loc>https://auravalencia.es/galeria.html</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/galeria.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-galeria.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-galeria.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/galeria.html" />
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -103,6 +148,16 @@
     <loc>https://auravalencia.es/en-galeria.html</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/galeria.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-galeria.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-galeria.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/galeria.html" />
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://auravalencia.es/uk-galeria.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/galeria.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-galeria.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-galeria.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/galeria.html" />
     <changefreq>monthly</changefreq>
     <priority>0.5</priority>
@@ -111,6 +166,7 @@
     <loc>https://auravalencia.es/legal.html</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/legal.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-legal.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-legal.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/legal.html" />
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
@@ -119,6 +175,16 @@
     <loc>https://auravalencia.es/en-legal.html</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/legal.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-legal.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-legal.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/legal.html" />
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://auravalencia.es/uk-legal.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/legal.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-legal.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-legal.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/legal.html" />
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
@@ -127,6 +193,7 @@
     <loc>https://auravalencia.es/privacidad.html</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/privacidad.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-privacidad.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-privacidad.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/privacidad.html" />
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
@@ -135,6 +202,16 @@
     <loc>https://auravalencia.es/en-privacidad.html</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/privacidad.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-privacidad.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-privacidad.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/privacidad.html" />
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://auravalencia.es/uk-privacidad.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/privacidad.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-privacidad.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-privacidad.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/privacidad.html" />
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
@@ -143,6 +220,7 @@
     <loc>https://auravalencia.es/cookies.html</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/cookies.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-cookies.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-cookies.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/cookies.html" />
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
@@ -151,6 +229,16 @@
     <loc>https://auravalencia.es/en-cookies.html</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/cookies.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-cookies.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-cookies.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/cookies.html" />
+    <changefreq>yearly</changefreq>
+    <priority>0.2</priority>
+  </url>
+  <url>
+    <loc>https://auravalencia.es/uk-cookies.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/cookies.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-cookies.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-cookies.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/cookies.html" />
     <changefreq>yearly</changefreq>
     <priority>0.2</priority>
@@ -159,6 +247,7 @@
     <loc>https://auravalencia.es/acoso.html</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/acoso.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-acoso.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-acoso.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/acoso.html" />
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
@@ -167,8 +256,45 @@
     <loc>https://auravalencia.es/en-acoso.html</loc>
     <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/acoso.html" />
     <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-acoso.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-acoso.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/acoso.html" />
     <changefreq>yearly</changefreq>
     <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://auravalencia.es/uk-acoso.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/acoso.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-acoso.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-acoso.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/acoso.html" />
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
+    <loc>https://auravalencia.es/amigos.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/amigos.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-amigos.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-amigos.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/amigos.html" />
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://auravalencia.es/en-amigos.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/amigos.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-amigos.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-amigos.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/amigos.html" />
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://auravalencia.es/uk-amigos.html</loc>
+    <xhtml:link rel="alternate" hreflang="es" href="https://auravalencia.es/amigos.html" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://auravalencia.es/en-amigos.html" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://auravalencia.es/uk-amigos.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://auravalencia.es/amigos.html" />
+    <changefreq>monthly</changefreq>
+    <priority>0.5</priority>
   </url>
 </urlset>

@@ -9,6 +9,7 @@ const closeMinDe = (fecha) => ([0, 6].includes(fecha.getDay()) ? 18 : 19) * 60;
 const isEN = document.documentElement.lang === 'en';
 const isUK = document.documentElement.lang === 'uk';
 const L3 = (es, en, uk) => (isUK ? uk : isEN ? en : es); // textos de interfaz en los tres idiomas
+const msgEN = isEN || isUK; // mensajes que recibe AURA (WhatsApp, correo): desde la web ucraniana van en inglés
 
 function updateOpenStatus() {
   const now = new Date();
@@ -407,6 +408,70 @@ if (ficha) {
   document.getElementById('ckReset')?.addEventListener('click', () => { if (banner) banner.classList.add('show'); });
 })();
 
+// ---------- Aviso "Amigos de AURA" (registro en Comeback) ----------
+// Sale una vez por visitante, después del banner de cookies para no taparlo.
+// "Ahora no" lo oculta 14 días; "Registrarme" no lo vuelve a mostrar.
+(function () {
+  const URL_REGISTRO = L3('amigos.html', 'en-amigos.html', 'uk-amigos.html'); // formulario de Comeback incrustado
+  const KEY = 'aura_amigos';
+  const DIAS_OCULTO = 14;
+  // No en las páginas legales, en el canal de acoso ni en la propia página de registro.
+  if (/(acoso|legal|privacidad|cookies|amigos)\.html$/.test(location.pathname)) return;
+
+  let guardado = null;
+  try { guardado = localStorage.getItem(KEY); } catch (e) {}
+  if (guardado === 'registrado') return;
+  if (guardado && Date.now() - Number(guardado) < DIAS_OCULTO * 864e5) return;
+
+  function guardar(v) { try { localStorage.setItem(KEY, v); } catch (e) {} }
+
+  function mostrar() {
+    const fondo = document.createElement('div');
+    fondo.className = 'amigos';
+    fondo.innerHTML = `
+      <div class="amigos__caja" role="dialog" aria-modal="true" aria-labelledby="amigosTitulo">
+        <button class="amigos__cerrar" type="button" aria-label="${L3('Cerrar', 'Close', 'Закрити')}">&times;</button>
+        <img class="amigos__logo" src="assets/brand/logo-circular-transparent.png" alt="" width="84" height="84" />
+        <p class="amigos__eyebrow">${L3('Amigos de AURA', 'Friends of AURA', 'Друзі AURA')}</p>
+        <h2 class="amigos__titulo" id="amigosTitulo">${L3('Hazte amigo de AURA', 'Become a Friend of AURA', 'Станьте другом AURA')}</h2>
+        <p class="amigos__texto">${L3(
+          'Regístrate para formar parte de los amigos de AURA y no perderte novedades, talleres y ventajas para la comunidad.',
+          'Sign up to join the Friends of AURA and be the first to hear about news, workshops and perks for the community.',
+          'Зареєструйтеся, щоб стати другом AURA й першими дізнаватися про новини, майстер-класи та переваги для спільноти.'
+        )}</p>
+        <div class="amigos__btns">
+          <a class="btn btn--primary amigos__si" href="${URL_REGISTRO}">${L3('Registrarme', 'Sign up', 'Зареєструватися')}</a>
+          <button class="amigos__no" type="button">${L3('Ahora no', 'Not now', 'Не зараз')}</button>
+        </div>
+      </div>`;
+    document.body.appendChild(fondo);
+    requestAnimationFrame(() => fondo.classList.add('show'));
+    fondo.querySelector('.amigos__si').focus({ preventScroll: true });
+
+    function cerrar(v) {
+      guardar(v);
+      fondo.classList.remove('show');
+      document.removeEventListener('keydown', onKey);
+      setTimeout(() => fondo.remove(), 300);
+    }
+    function onKey(e) { if (e.key === 'Escape') cerrar(String(Date.now())); }
+    document.addEventListener('keydown', onKey);
+    fondo.addEventListener('click', (e) => { if (e.target === fondo) cerrar(String(Date.now())); });
+    fondo.querySelector('.amigos__cerrar').addEventListener('click', () => cerrar(String(Date.now())));
+    fondo.querySelector('.amigos__no').addEventListener('click', () => cerrar(String(Date.now())));
+    fondo.querySelector('.amigos__si').addEventListener('click', () => cerrar('registrado'));
+  }
+
+  // Si el banner de cookies está a la vista, esperamos a que elijan.
+  const banner = document.getElementById('cookieBanner');
+  if (banner && banner.classList.contains('show')) {
+    ['ckAccept', 'ckReject'].forEach((id) =>
+      document.getElementById(id)?.addEventListener('click', () => setTimeout(mostrar, 1200), { once: true }));
+  } else {
+    setTimeout(mostrar, 2500);
+  }
+})();
+
 // ---------- Reservas: mesa automática (Sheet de Mesas + Google Calendar), ----------
 // ---------- con WhatsApp como respaldo para grupos grandes o sin hueco. ----------
 // Pega aquí la "Web app URL" del Apps Script una vez desplegado (ver
@@ -422,7 +487,7 @@ function initTelefono(prefijoSelect, telefonoInput) {
     if (!telefonoInput) return;
     if (prefijoSelect.value === '+34') {
       telefonoInput.pattern = PATRON_TELEFONO_ES;
-      telefonoInput.title = isEN ? '9 digits, starting with 6, 7, 8 or 9' : '9 dígitos, empezando por 6, 7, 8 o 9';
+      telefonoInput.title = L3('9 dígitos, empezando por 6, 7, 8 o 9', '9 digits, starting with 6, 7, 8 or 9', '9 цифр, починаючи з 6, 7, 8 або 9');
     } else {
       telefonoInput.removeAttribute('pattern');
       telefonoInput.title = '';
@@ -458,9 +523,9 @@ function initDatePicker(fechaTexto, fechaReal, onChange) {
   dp.hidden = true;
   dp.innerHTML = `
     <div class="reservas__dp-head">
-      <button type="button" class="reservas__dp-nav" data-dir="-1" aria-label="${isEN ? 'Previous month' : 'Mes anterior'}">‹</button>
+      <button type="button" class="reservas__dp-nav" data-dir="-1" aria-label="${L3('Mes anterior', 'Previous month', 'Попередній місяць')}">‹</button>
       <span class="reservas__dp-label"></span>
-      <button type="button" class="reservas__dp-nav" data-dir="1" aria-label="${isEN ? 'Next month' : 'Mes siguiente'}">›</button>
+      <button type="button" class="reservas__dp-nav" data-dir="1" aria-label="${L3('Mes siguiente', 'Next month', 'Наступний місяць')}">›</button>
     </div>
     <div class="reservas__dp-weekdays"></div>
     <div class="reservas__dp-grid"></div>
@@ -471,10 +536,11 @@ function initDatePicker(fechaTexto, fechaReal, onChange) {
   const dpWeekdays = dp.querySelector('.reservas__dp-weekdays');
   const dpGrid = dp.querySelector('.reservas__dp-grid');
 
-  const nombresMes = isEN
-    ? ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-    : ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
-  const nombresDia = isEN ? ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'] : ['L', 'M', 'X', 'J', 'V', 'S', 'D'];
+  const nombresMes = L3(
+    ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'],
+    ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
+    ['січень', 'лютий', 'березень', 'квітень', 'травень', 'червень', 'липень', 'серпень', 'вересень', 'жовтень', 'листопад', 'грудень']);
+  const nombresDia = L3(['L', 'M', 'X', 'J', 'V', 'S', 'D'], ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'], ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Нд']);
 
   let vista = new Date(hoy.getFullYear(), hoy.getMonth(), 1);
   let seleccionada = null;
@@ -584,8 +650,8 @@ function initDatePicker(fechaTexto, fechaReal, onChange) {
     submitBtn.classList.toggle('reservas__submit--whatsapp', esWhatsapp);
     if (submitTxt) {
       submitTxt.textContent = esWhatsapp
-        ? (isEN ? 'Book via WhatsApp' : 'Reservar por WhatsApp')
-        : (isEN ? 'Book table' : 'Reservar mesa');
+        ? L3('Reservar por WhatsApp', 'Book via WhatsApp', 'Забронювати через WhatsApp')
+        : L3('Reservar mesa', 'Book table', 'Забронювати столик');
     }
   }
   personasInput?.addEventListener('input', actualizarModoBoton);
@@ -626,18 +692,18 @@ function initDatePicker(fechaTexto, fechaReal, onChange) {
     const v = input.validity;
     if (v.valid) return '';
     if (input === telefonoInput && v.patternMismatch) {
-      return isEN ? 'Enter 9 digits, starting with 6, 7, 8 or 9.' : 'Escribe 9 dígitos, empezando por 6, 7, 8 o 9.';
+      return L3('Escribe 9 dígitos, empezando por 6, 7, 8 o 9.', 'Enter 9 digits, starting with 6, 7, 8 or 9.', 'Введіть 9 цифр, починаючи з 6, 7, 8 або 9.');
     }
     if (input.type === 'email' && v.typeMismatch) {
-      return isEN ? 'Enter a valid email address.' : 'Escribe un email válido.';
+      return L3('Escribe un email válido.', 'Enter a valid email address.', 'Введіть дійсну адресу електронної пошти.');
     }
     if (v.rangeUnderflow || v.rangeOverflow) {
-      return isEN ? `Enter a number between ${input.min} and ${input.max}.` : `Escribe un número entre ${input.min} y ${input.max}.`;
+      return L3(`Escribe un número entre ${input.min} y ${input.max}.`, `Enter a number between ${input.min} and ${input.max}.`, `Введіть число від ${input.min} до ${input.max}.`);
     }
     if (v.valueMissing) {
-      return isEN ? 'Please fill in this field.' : 'Rellena este campo.';
+      return L3('Rellena este campo.', 'Please fill in this field.', 'Заповніть це поле.');
     }
-    return isEN ? 'Check this field.' : 'Revisa este campo.';
+    return L3('Revisa este campo.', 'Check this field.', 'Перевірте це поле.');
   }
   form.querySelectorAll('input, select').forEach((input) => {
     input.addEventListener('input', () => input.setCustomValidity(''));
@@ -656,18 +722,18 @@ function initDatePicker(fechaTexto, fechaReal, onChange) {
   actualizarZona();
 
   function zonaTipoTexto(zona, tipo) {
-    if (zona === 'Dentro') return isEN ? `Inside, ${tipo === 'Baja' ? 'low' : 'high'} table` : `Dentro, mesa ${tipo === 'Baja' ? 'baja' : 'alta'}`;
-    return isEN ? 'Outside (terrace)' : 'Fuera (terraza)';
+    if (zona === 'Dentro') return msgEN ? `Inside, ${tipo === 'Baja' ? 'low' : 'high'} table` : `Dentro, mesa ${tipo === 'Baja' ? 'baja' : 'alta'}`;
+    return msgEN ? 'Outside (terrace)' : 'Fuera (terraza)';
   }
 
   function construirUrlWhatsapp(nombre, personas, fecha, hora, comentario, zona, tipo) {
     const fechaFmt = fecha
-      ? new Date(fecha + 'T00:00:00').toLocaleDateString(isEN ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long' })
+      ? new Date(fecha + 'T00:00:00').toLocaleDateString(msgEN ? 'en-GB' : 'es-ES', { day: 'numeric', month: 'long' })
       : '';
-    let msg = isEN
+    let msg = msgEN
       ? `Hi AURA! I'd like to book a table for ${personas} on ${fechaFmt} at ${hora}. Name: ${nombre}. Preference: ${zonaTipoTexto(zona, tipo)}.`
       : `¡Hola AURA! Querría reservar mesa para ${personas} personas el ${fechaFmt} a las ${hora}. Nombre: ${nombre}. Preferencia: ${zonaTipoTexto(zona, tipo)}.`;
-    if (comentario) msg += isEN ? ` Note: ${comentario}` : ` Comentario: ${comentario}`;
+    if (comentario) msg += msgEN ? ` Note: ${comentario}` : ` Comentario: ${comentario}`;
     return `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(msg)}`;
   }
 
@@ -692,9 +758,10 @@ function initDatePicker(fechaTexto, fechaReal, onChange) {
 
     // Grupos grandes: se gestionan a mano, para poder juntar mesas.
     if (personas > RESERVAS_MAX_PERSONAS_AUTOMATICO) {
-      setStatus('info', isEN
-        ? 'Groups over 12 people go through WhatsApp so we can arrange the tables — opening WhatsApp…'
-        : 'Los grupos de más de 12 personas los gestionamos por WhatsApp para poder juntar mesas — abriendo WhatsApp…');
+      setStatus('info', L3(
+        'Los grupos de más de 12 personas los gestionamos por WhatsApp para poder juntar mesas — abriendo WhatsApp…',
+        'Groups over 12 people go through WhatsApp so we can arrange the tables — opening WhatsApp…',
+        'Групи понад 12 осіб бронюють через WhatsApp, щоб ми могли зсунути столики. Відкриваємо WhatsApp…'));
       irPorWhatsapp(nombre, personas, fecha, hora, comentario, zona, tipo);
       return;
     }
@@ -705,8 +772,8 @@ function initDatePicker(fechaTexto, fechaReal, onChange) {
     }
 
     submitBtn.disabled = true;
-    if (submitTxt) submitTxt.textContent = isEN ? 'Checking availability…' : 'Comprobando disponibilidad…';
-    setStatus('info', isEN ? 'Checking availability…' : 'Comprobando disponibilidad…');
+    if (submitTxt) submitTxt.textContent = L3('Comprobando disponibilidad…', 'Checking availability…', 'Перевіряємо наявність місць…');
+    setStatus('info', L3('Comprobando disponibilidad…', 'Checking availability…', 'Перевіряємо наявність місць…'));
     ocultarWhatsappManual(); // por si quedó visible de un intento anterior
 
     // Si Apps Script tarda demasiado (arranque en frío, red lenta…): a los 5 s
@@ -718,21 +785,22 @@ function initDatePicker(fechaTexto, fechaReal, onChange) {
     let agotado = false;
     const timeoutId = setTimeout(() => { agotado = true; controller.abort(); }, timeoutMs);
     const avisoId = setTimeout(() => {
-      setStatus('info', isEN ? "We're still trying to confirm your booking…" : 'Estamos tratando de confirmar tu reserva…');
+      setStatus('info', L3('Estamos tratando de confirmar tu reserva…', "We're still trying to confirm your booking…", 'Ми ще намагаємося підтвердити ваше бронювання…'));
     }, 5000);
 
     fetch(RESERVAS_APPS_SCRIPT_URL, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // evita el preflight CORS de Apps Script
-      body: JSON.stringify({ fecha, hora, personas, nombre, telefono, email, comentario, zona, tipo, idioma: isEN ? 'en' : 'es' }),
+      body: JSON.stringify({ fecha, hora, personas, nombre, telefono, email, comentario, zona, tipo, idioma: msgEN ? 'en' : 'es' }),
       signal: controller.signal,
     })
       .then((r) => r.json())
       .then((res) => {
         if (res.ok) {
-          setStatus('ok', isEN
-            ? `Table confirmed for ${personas} on ${fecha} at ${hora}. See you soon!`
-            : `¡Mesa confirmada para ${personas} personas el ${fecha} a las ${hora}! Te esperamos.`);
+          setStatus('ok', L3(
+            `¡Mesa confirmada para ${personas} personas el ${fecha} a las ${hora}! Te esperamos.`,
+            `Table confirmed for ${personas} on ${fecha} at ${hora}. See you soon!`,
+            `Столик для ${personas} осіб підтверджено на ${fecha} о ${hora}. Чекаємо на вас!`));
           form.reset();
           actualizarModoBoton();
           actualizarZona();
@@ -745,27 +813,32 @@ function initDatePicker(fechaTexto, fechaReal, onChange) {
         const faltaInfoParaDecidir = res.reason !== 'sin_disponibilidad' && res.reason !== 'sin_mesas_esa_zona';
         if (res.hayMesasSinReserva || faltaInfoParaDecidir) {
           setStatus('info', faltaInfoParaDecidir
-            ? (isEN
-              ? "We couldn't process the reservation automatically. Contact us on WhatsApp if you'd like."
-              : 'No hemos podido procesar la reserva automáticamente. Contáctanos por WhatsApp si quieres.')
-            : (isEN
-              ? "We couldn't confirm a table automatically for that time, but there may still be tables free that we don't manage online — contact us and we'll check."
-              : 'No hemos podido confirmar mesa automática para esa hora, pero puede que aún queden mesas libres que no gestionamos online — contáctanos y lo comprobamos.'));
+            ? L3(
+              'No hemos podido procesar la reserva automáticamente. Contáctanos por WhatsApp si quieres.',
+              "We couldn't process the reservation automatically. Contact us on WhatsApp if you'd like.",
+              'Не вдалося автоматично обробити бронювання. Якщо хочете, напишіть нам у WhatsApp.')
+            : L3(
+              'No hemos podido confirmar mesa automática para esa hora, pero puede que aún queden mesas libres que no gestionamos online — contáctanos y lo comprobamos.',
+              "We couldn't confirm a table automatically for that time, but there may still be tables free that we don't manage online — contact us and we'll check.",
+              'Не вдалося автоматично підтвердити столик на цей час, але можуть бути вільні столики, які ми не бронюємо онлайн. Напишіть нам, і ми перевіримо.'));
           mostrarWhatsappManual(construirUrlWhatsapp(nombre, personas, fecha, hora, comentario, zona, tipo));
         } else {
-          setStatus('error', isEN
-            ? 'There is no availability for that time. Try a different time or date.'
-            : 'No hay disponibilidad para esa hora. Prueba con otra hora o fecha.');
+          setStatus('error', L3(
+            'No hay disponibilidad para esa hora. Prueba con otra hora o fecha.',
+            'There is no availability for that time. Try a different time or date.',
+            'На цей час немає вільних місць. Спробуйте інший час або дату.'));
         }
       })
       .catch(() => {
         setStatus('info', agotado
-          ? (isEN
-            ? "We couldn't confirm your booking in time, but it may have gone through. If you don't get a confirmation email in a few minutes, contact us on WhatsApp."
-            : 'No hemos podido confirmar la reserva a tiempo, pero puede que se haya registrado. Si en unos minutos no te llega el correo de confirmación, contáctanos por WhatsApp.')
-          : (isEN
-            ? "We couldn't reach the booking system. Contact us on WhatsApp if you'd like."
-            : 'No hemos podido conectar con el sistema de reservas. Contáctanos por WhatsApp si quieres.'));
+          ? L3(
+            'No hemos podido confirmar la reserva a tiempo, pero puede que se haya registrado. Si en unos minutos no te llega el correo de confirmación, contáctanos por WhatsApp.',
+            "We couldn't confirm your booking in time, but it may have gone through. If you don't get a confirmation email in a few minutes, contact us on WhatsApp.",
+            'Не вдалося вчасно підтвердити бронювання, але воно могло зареєструватися. Якщо за кілька хвилин не отримаєте лист із підтвердженням, напишіть нам у WhatsApp.')
+          : L3(
+            'No hemos podido conectar con el sistema de reservas. Contáctanos por WhatsApp si quieres.',
+            "We couldn't reach the booking system. Contact us on WhatsApp if you'd like.",
+            'Не вдалося з’єднатися із системою бронювання. Якщо хочете, напишіть нам у WhatsApp.'));
         mostrarWhatsappManual(construirUrlWhatsapp(nombre, personas, fecha, hora, comentario, zona, tipo));
       })
       .finally(() => {
@@ -844,7 +917,7 @@ function formatFecha(raw) {
   const m = (raw || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   if (!m) return raw || '';
   const d = new Date(+m[3], +m[2] - 1, +m[1]);
-  return d.toLocaleDateString(isEN ? 'en-GB' : 'es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+  return d.toLocaleDateString(L3('es-ES', 'en-GB', 'uk-UA'), { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
 function parseFechaDate(raw) {
@@ -873,15 +946,18 @@ function seleccionarTalleres(items) {
   return resultado;
 }
 
+// Columna del taller en el idioma de la página: en ucraniano usa *_uk si existe y, si no, el inglés.
+const campoTaller = (t, k) => (isUK ? (t[k + '_uk'] || t[k + '_en'] || t[k]) : isEN ? (t[k + '_en'] || t[k]) : t[k]);
+
 // Construye el subtítulo a partir de columnas sueltas (fecha, hora, plazas)
 // si existen; si no, usa la columna de texto libre subtitulo/subtitulo_en.
 function buildSubtitulo(t) {
   const partes = [];
   if (t.fecha) partes.push(formatFecha(t.fecha));
   if (t.hora) partes.push(t.hora);
-  if (t.plazas) partes.push(isEN ? `${t.plazas} spots` : `${t.plazas} plazas`);
+  if (t.plazas) partes.push(L3(`${t.plazas} plazas`, `${t.plazas} spots`, `${t.plazas} місць`));
   if (partes.length) return partes.join(' · ');
-  return isEN ? (t.subtitulo_en || t.subtitulo || '') : (t.subtitulo || '');
+  return campoTaller(t, 'subtitulo') || '';
 }
 
 function escapeHtml(str) {
@@ -904,9 +980,9 @@ const WHATSAPP_NUMBER_TALLERES = '34612422574';
 
     const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
     grid.innerHTML = seleccion.map((t) => {
-      const titulo = isEN ? (t.titulo_en || t.titulo) : t.titulo;
+      const titulo = campoTaller(t, 'titulo');
       const subtitulo = buildSubtitulo(t);
-      const texto = isEN ? (t.texto_en || t.texto) : t.texto;
+      const texto = campoTaller(t, 'texto');
       const fileId = driveFileId(t.imagen);
       const imagen = (fileId && imageMap[fileId]) || normalizeImageUrl(t.imagen);
       const fecha = parseFechaDate(t.fecha);
@@ -914,14 +990,14 @@ const WHATSAPP_NUMBER_TALLERES = '34612422574';
       const cuando = fecha ? `${formatFecha(t.fecha)}${t.hora ? ' · ' + t.hora : ''}` : '';
       const apuntarse = pasado ? '' : `
             <div class="taller__signup">
-              <button type="button" class="btn btn--primary taller__open">${isEN ? 'Sign me up' : 'Apúntame'}</button>
+              <button type="button" class="btn btn--primary taller__open">${L3('Apúntame', 'Sign me up', 'Записатися')}</button>
               <form class="taller__apuntarse" data-titulo="${escapeHtml(titulo)}" data-cuando="${escapeHtml(cuando)}" hidden>
                 <div class="taller__stepper">
-                  <button type="button" class="taller__step" data-dir="-1" aria-label="${isEN ? 'Fewer people' : 'Menos personas'}">−</button>
-                  <input type="number" name="personas" min="1" max="20" value="2" inputmode="numeric" aria-label="${isEN ? 'Number of people' : 'Número de personas'}" required />
-                  <button type="button" class="taller__step" data-dir="1" aria-label="${isEN ? 'More people' : 'Más personas'}">+</button>
+                  <button type="button" class="taller__step" data-dir="-1" aria-label="${L3('Menos personas', 'Fewer people', 'Менше людей')}">−</button>
+                  <input type="number" name="personas" min="1" max="20" value="2" inputmode="numeric" aria-label="${L3('Número de personas', 'Number of people', 'Кількість людей')}" required />
+                  <button type="button" class="taller__step" data-dir="1" aria-label="${L3('Más personas', 'More people', 'Більше людей')}">+</button>
                 </div>
-                <button type="submit" class="btn btn--primary taller__cta">${WHATSAPP_ICON_SVG}<span>${isEN ? 'Send request' : 'Enviar solicitud'}</span></button>
+                <button type="submit" class="btn btn--primary taller__cta">${WHATSAPP_ICON_SVG}<span>${L3('Enviar solicitud', 'Send request', 'Надіслати запит')}</span></button>
               </form>
             </div>`;
       const imgTag = imagen
@@ -932,7 +1008,7 @@ const WHATSAPP_NUMBER_TALLERES = '34612422574';
           <div class="taller__img${imagen ? ' has-image' : ''}" data-placeholder="${escapeHtml(titulo)}">${imgTag}</div>
           <div class="taller__body">
             <h3>${titulo}</h3>
-            <p class="taller__sub">${subtitulo || ''}${pasado ? ` · <span class="taller__tag">${isEN ? 'Past' : 'Ya realizado'}</span>` : ''}</p>
+            <p class="taller__sub">${subtitulo || ''}${pasado ? ` · <span class="taller__tag">${L3('Ya realizado', 'Past', 'Минулий')}</span>` : ''}</p>
             <p class="taller__text">${texto || ''}</p>
             ${apuntarse}
           </div>
@@ -966,7 +1042,7 @@ const WHATSAPP_NUMBER_TALLERES = '34612422574';
         const personas = new FormData(form).get('personas');
         const titulo = form.dataset.titulo;
         const cuando = form.dataset.cuando;
-        const lineas = isEN
+        const lineas = msgEN
           ? ['Hi AURA,', '', `I'd like to join the event *${titulo}*.`, cuando ? `Date: ${cuando}` : null, `People: ${personas}`, '', 'Could you confirm my spot?']
           : ['Hola AURA,', '', `Quiero apuntarme al evento *${titulo}*.`, cuando ? `Fecha: ${cuando}` : null, `Personas: ${personas}`, '', '¿Podéis confirmarme la plaza?'];
         const msg = lineas.filter((l) => l !== null).join('\n');
@@ -985,7 +1061,7 @@ const WHATSAPP_NUMBER_TALLERES = '34612422574';
     return fetch('talleres.json').then((r) => r.json());
   }
   function showEmpty() {
-    grid.innerHTML = `<p class="talleres__empty">${isEN ? 'Workshops coming soon.' : 'Muy pronto, nuevos talleres.'}</p>`;
+    grid.innerHTML = `<p class="talleres__empty">${L3('Muy pronto, nuevos talleres.', 'Workshops coming soon.', 'Незабаром нові майстер-класи.')}</p>`;
   }
 
   function fetchImageMap() {
@@ -1202,12 +1278,12 @@ const CARTA_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1kfoomnbmHi3
     const v = (k) => (d.get(k) || '').toString().trim();
     if (!v('fecha')) {
       status.className = 'reservas__status reservas__status--error';
-      status.textContent = isEN ? 'Please pick a date.' : 'Elige una fecha.';
+      status.textContent = L3('Elige una fecha.', 'Please pick a date.', 'Оберіть дату.');
       status.hidden = false;
       return;
     }
     const privado = v('tipo') === 'privado';
-    const L = isEN
+    const L = msgEN
       ? { hi: "Hi AURA! I'd like to get in touch about an event.", t: 'Request', tv: privado ? 'Book the venue privately (from 4pm)' : 'Suggest an activity open to the public', n: 'Name', c: 'Phone', a: 'Activity', f: 'Date and time', p: 'People', d: 'Idea' }
       : { hi: '¡Hola AURA! Me gustaría hablar con vosotros sobre un evento.', t: 'Solicitud', tv: privado ? 'Reservar el espacio en privado (a partir de las 16:00)' : 'Proponer una actividad abierta al público', n: 'Nombre', c: 'Teléfono', a: 'Actividad', f: 'Fecha y hora', p: 'Personas', d: 'Propuesta' };
     const lineas = [L.hi, `${L.t}: ${L.tv}`, `${L.n}: ${v('nombre')}`, `${L.c}: ${propPrefijo.value} ${propTelefono.value}`, `${L.a}: ${v('actividad')}`];
@@ -1218,9 +1294,10 @@ const CARTA_SHEET_CSV_URL = 'https://docs.google.com/spreadsheets/d/1kfoomnbmHi3
     const url = `https://wa.me/34612422574?text=${encodeURIComponent(lineas.join('\n'))}`;
     window.open(url, '_blank', 'noopener');
     status.className = 'reservas__status reservas__status--ok';
-    status.innerHTML = isEN
-      ? `Opening WhatsApp with your proposal… if it doesn't open, <a href="${url}" target="_blank" rel="noopener">tap here</a>.`
-      : `Abriendo WhatsApp con tu propuesta… si no se abre, <a href="${url}" target="_blank" rel="noopener">pulsa aquí</a>.`;
+    status.innerHTML = L3(
+      `Abriendo WhatsApp con tu propuesta… si no se abre, <a href="${url}" target="_blank" rel="noopener">pulsa aquí</a>.`,
+      `Opening WhatsApp with your proposal… if it doesn't open, <a href="${url}" target="_blank" rel="noopener">tap here</a>.`,
+      `Відкриваємо WhatsApp з вашою пропозицією… Якщо не відкрилося, <a href="${url}" target="_blank" rel="noopener">натисніть тут</a>.`);
     status.hidden = false;
   });
 })();

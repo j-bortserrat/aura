@@ -36,7 +36,13 @@ const CARTA_PAGES = [
 const TALLERES_PAGES = [
   { file: 'eventos.html', isEN: false },
   { file: 'en-eventos.html', isEN: true },
+  { file: 'uk-eventos.html', isEN: true, uk: true }, // ucraniano: columnas *_uk de la Sheet si existen; si no, inglés
 ];
+
+// Idioma de los talleres que se están generando (lo fija el bucle de main).
+let TALLER_UK = false;
+const tl = (isEN, es, en, uk) => (!isEN ? es : TALLER_UK ? uk : en);
+const campoTaller = (t, k, isEN) => (!isEN ? t[k] : (TALLER_UK && t[k + '_uk']) || t[k + '_en'] || t[k]);
 
 // ---------- helpers (réplica de la lógica de script.js, sin DOM) ----------
 
@@ -143,7 +149,7 @@ function formatFecha(raw, isEN) {
   const m = (raw || '').match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
   if (!m) return raw || '';
   const d = new Date(+m[3], +m[2] - 1, +m[1]);
-  return d.toLocaleDateString(isEN ? 'en-GB' : 'es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+  return d.toLocaleDateString(tl(isEN, 'es-ES', 'en-GB', 'uk-UA'), { weekday: 'short', day: 'numeric', month: 'short' });
 }
 
 function parseFechaDate(raw) {
@@ -172,9 +178,9 @@ function buildSubtitulo(t, isEN) {
   const partes = [];
   if (t.fecha) partes.push(formatFecha(t.fecha, isEN));
   if (t.hora) partes.push(t.hora);
-  if (t.plazas) partes.push(isEN ? `${t.plazas} spots` : `${t.plazas} plazas`);
+  if (t.plazas) partes.push(tl(isEN, `${t.plazas} plazas`, `${t.plazas} spots`, `${t.plazas} місць`));
   if (partes.length) return partes.join(' · ');
-  return isEN ? (t.subtitulo_en || t.subtitulo || '') : (t.subtitulo || '');
+  return campoTaller(t, 'subtitulo', isEN) || '';
 }
 
 function escapeHtml(str) {
@@ -194,15 +200,15 @@ function slugify(str) {
 function buildTalleresHtml(items, isEN, imageMap) {
   const visibles = items.filter((t) => String(t.publicar || 'si').toLowerCase() !== 'no');
   if (!visibles.length) {
-    return `<p class="talleres__empty">${isEN ? 'Workshops coming soon.' : 'Muy pronto, nuevos talleres.'}</p>`;
+    return `<p class="talleres__empty">${tl(isEN, 'Muy pronto, nuevos talleres.', 'Workshops coming soon.', 'Незабаром нові майстер-класи.')}</p>`;
   }
   const seleccion = seleccionarTalleres(visibles);
   const hoy = new Date(); hoy.setHours(0, 0, 0, 0);
 
   return seleccion.map((t) => {
-    const titulo = isEN ? (t.titulo_en || t.titulo) : t.titulo;
+    const titulo = campoTaller(t, 'titulo', isEN);
     const subtitulo = buildSubtitulo(t, isEN);
-    const texto = isEN ? (t.texto_en || t.texto) : t.texto;
+    const texto = campoTaller(t, 'texto', isEN);
     const fileId = driveFileId(t.imagen);
     const imagen = (fileId && imageMap[fileId]) || normalizeImageUrl(t.imagen);
     const fecha = parseFechaDate(t.fecha);
@@ -213,14 +219,14 @@ function buildTalleresHtml(items, isEN, imageMap) {
       : '';
     const apuntarse = pasado ? '' : `
             <div class="taller__signup">
-              <button type="button" class="btn btn--primary taller__open">${isEN ? 'Sign me up' : 'Apúntame'}</button>
+              <button type="button" class="btn btn--primary taller__open">${tl(isEN, 'Apúntame', 'Sign me up', 'Записатися')}</button>
               <form class="taller__apuntarse" data-titulo="${escapeHtml(titulo)}" data-cuando="${escapeHtml(cuando)}" hidden>
                 <div class="taller__stepper">
-                  <button type="button" class="taller__step" data-dir="-1" aria-label="${isEN ? 'Fewer people' : 'Menos personas'}">−</button>
-                  <input type="number" name="personas" min="1" max="20" value="2" inputmode="numeric" aria-label="${isEN ? 'Number of people' : 'Número de personas'}" required />
-                  <button type="button" class="taller__step" data-dir="1" aria-label="${isEN ? 'More people' : 'Más personas'}">+</button>
+                  <button type="button" class="taller__step" data-dir="-1" aria-label="${tl(isEN, 'Menos personas', 'Fewer people', 'Менше людей')}">−</button>
+                  <input type="number" name="personas" min="1" max="20" value="2" inputmode="numeric" aria-label="${tl(isEN, 'Número de personas', 'Number of people', 'Кількість людей')}" required />
+                  <button type="button" class="taller__step" data-dir="1" aria-label="${tl(isEN, 'Más personas', 'More people', 'Більше людей')}">+</button>
                 </div>
-                <button type="submit" class="btn btn--primary taller__cta">${WHATSAPP_ICON_SVG}<span>${isEN ? 'Send request' : 'Enviar solicitud'}</span></button>
+                <button type="submit" class="btn btn--primary taller__cta">${WHATSAPP_ICON_SVG}<span>${tl(isEN, 'Enviar solicitud', 'Send request', 'Надіслати запит')}</span></button>
               </form>
             </div>`;
     return `
@@ -228,7 +234,7 @@ function buildTalleresHtml(items, isEN, imageMap) {
           <div class="taller__img${imagen ? ' has-image' : ''}" data-placeholder="${escapeHtml(titulo)}">${imgTag}</div>
           <div class="taller__body">
             <h3>${titulo}</h3>
-            <p class="taller__sub">${subtitulo || ''}${pasado ? ` · <span class="taller__tag">${isEN ? 'Past' : 'Ya realizado'}</span>` : ''}</p>
+            <p class="taller__sub">${subtitulo || ''}${pasado ? ` · <span class="taller__tag">${tl(isEN, 'Ya realizado', 'Past', 'Минулий')}</span>` : ''}</p>
             <p class="taller__text">${texto || ''}</p>
             ${apuntarse}
           </div>
@@ -439,7 +445,7 @@ function buildEventsJsonLd(items, isEN, imageMap, file) {
       const iso = `${f.getFullYear()}-${String(f.getMonth() + 1).padStart(2, '0')}-${String(f.getDate()).padStart(2, '0')}`;
       const ev = {
         '@type': 'Event',
-        name: isEN ? (t.titulo_en || t.titulo) : t.titulo,
+        name: campoTaller(t, 'titulo', isEN),
         startDate: hm ? `${iso}T${hh}:${mm}:00${offsetMadrid(f)}` : iso,
         eventStatus: 'https://schema.org/EventScheduled',
         eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
@@ -450,7 +456,7 @@ function buildEventsJsonLd(items, isEN, imageMap, file) {
         organizer: { '@type': 'Organization', name: 'AURA', url: SITE_URL },
         url: `${SITE_URL}/${file}`,
       };
-      const texto = isEN ? (t.texto_en || t.texto) : t.texto;
+      const texto = campoTaller(t, 'texto', isEN);
       if (texto) ev.description = texto;
       if (+t.plazas) ev.maximumAttendeeCapacity = +t.plazas;
       const id = driveFileId(t.imagen);
@@ -495,7 +501,8 @@ async function main() {
 
   let cambios = 0;
 
-  for (const { file, isEN } of TALLERES_PAGES) {
+  for (const { file, isEN, uk } of TALLERES_PAGES) {
+    TALLER_UK = !!uk;
     const path = join(ROOT, file);
     let html = readFileSync(path, 'utf8');
     const original = html;
