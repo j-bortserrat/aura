@@ -6,7 +6,7 @@ import csv, re, html, sys, os, urllib.request, datetime
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else '.'
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-URL = 'https://docs.google.com/spreadsheets/d/1kfoomnbmHi3ITIu1EZ7Fp0Jq2UB49bOS/export?format=csv&gid=2009829980'
+URL = 'https://docs.google.com/spreadsheets/d/1zdvnhPMWZdLGGMGgSsaKiEYGPJM2hTSgYEzgnASdr58/export?format=csv&gid=0'
 import subprocess
 rows = list(csv.reader(subprocess.run(['curl', '-sL', URL], capture_output=True, text=True, check=True).stdout.splitlines(True)))
 H = rows[0]
